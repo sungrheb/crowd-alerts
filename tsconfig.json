@@ -31,5 +31,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", ".claude/**", ".agents/**", "supabase/functions/collect", "supabase/functions/sync-holidays"]
+  "exclude": ["node_modules", ".claude/**", ".agents/**", "supabase/functions/collect", "supabase/functions/sync-holidays", "supabase/functions/notify"]
 }
