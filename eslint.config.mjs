@@ -18,6 +18,7 @@ const eslintConfig = defineConfig([
     ".agents/**",
     // Deno 런타임으로 배포되는 Edge Function 진입점은 Next 설정으로 검사하지 않는다.
     "supabase/functions/collect/**",
+    "supabase/functions/sync-holidays/**",
   ]),
 ]);
 
