@@ -85,6 +85,8 @@ const FIELD_MAP: ReadonlyArray<readonly [keyof SnapshotFields, string, "SUB" | "
   ["bus_5m_off_max", "BUS_5WTHN_GTOFF_PPLTN_MAX", "BUS"],
 ];
 
+const SMALLINT_MAX = 32767;
+
 function toNumber(value: unknown): number | null {
   if (value === null || value === undefined || value === "") return null;
   const n = Number(value);
@@ -124,7 +126,10 @@ export function parseCityData(json: unknown): SnapshotFields {
 
   for (const [field, source, mode] of FIELD_MAP) {
     const block = mode === "SUB" ? sub : bus;
-    (row[field] as number | null) = toNumber(block?.[source]);
+    const value = toNumber(block?.[source]);
+    // 최근 30·10·5분 열은 smallint라서, 넘치면 한 장소 때문에 회차 전체가 저장되지 않는다. 당일 누적(acml)은 integer다.
+    const isSmallint = !String(field).includes("_acml_");
+    (row[field] as number | null) = value !== null && isSmallint ? Math.min(value, SMALLINT_MAX) : value;
   }
   return row;
 }

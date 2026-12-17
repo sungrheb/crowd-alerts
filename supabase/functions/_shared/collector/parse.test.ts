@@ -65,4 +65,15 @@ describe("parseCityData", () => {
     expect(() => parseCityData({ RESULT: { "RESULT.CODE": "ERROR-337" } })).toThrow(/ERROR-337/);
     expect(() => parseCityData({})).toThrow();
   });
+
+  it("smallint 열에 들어가는 최근 30·10·5분 값은 32,767로 제한하고 당일 누적은 그대로 둔다", () => {
+    const big = JSON.parse(JSON.stringify(fixture));
+    big.CITYDATA.LIVE_SUB_PPLTN.SUB_30WTHN_GTOFF_PPLTN_MAX = "48000";
+    big.CITYDATA.LIVE_BUS_PPLTN.BUS_5WTHN_GTON_PPLTN_MIN = "40000";
+    big.CITYDATA.LIVE_SUB_PPLTN.SUB_ACML_GTOFF_PPLTN_MAX = "250000";
+    const row = parseCityData(big);
+    expect(row.sub_30m_off_max).toBe(32767);
+    expect(row.bus_5m_on_min).toBe(32767);
+    expect(row.sub_acml_off_max).toBe(250000);
+  });
 });

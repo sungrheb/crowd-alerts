@@ -5,3 +5,11 @@ This directory holds the local configuration for your Supabase project, along wi
 Run `supabase --help` to see what the CLI can do, or read the [local development guide](https://supabase.com/docs/guides/local-development).
 
 [Supabase](https://supabase.com) is an open source Postgres development platform.
+
+## 붐빔 알리미 수집기 준비
+
+새 프로젝트에 마이그레이션을 적용하기 전에 아래를 먼저 준비해야 5분 수집이 동작합니다. 값은 저장소에 적지 않습니다.
+
+- Edge Function 비밀 값: `SEOUL_API_KEY`(서울 열린데이터광장 일반 인증키), `COLLECTOR_TOKEN`(임의의 긴 문자열). `supabase secrets set`으로 등록합니다.
+- Vault 항목: `project_url`(프로젝트 주소), `collector_token`(위 `COLLECTOR_TOKEN`과 같은 값). `select vault.create_secret('값', '이름')`으로 만듭니다.
+- 함수 배포: `supabase functions deploy collect --no-verify-jwt --use-api`. 인증은 `x-collector-token` 헤더로 합니다.

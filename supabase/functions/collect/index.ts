@@ -66,23 +66,31 @@ Deno.serve(async (req) => {
     concurrency: CONCURRENCY,
   });
 
+  // 저장에 실패해도 회차 기록은 남긴다. 모든 장소를 실패로 처리해 이상 회차로 표시한다.
+  let saveError: string | null = null;
   if (rows.length) {
     const { error } = await supabase.from("snapshots").upsert(rows, { onConflict: "area_cd,run_at" });
-    if (error) return json({ error: "snapshot insert failed", detail: error.message }, 500);
+    if (error) saveError = error.message;
   }
 
+  const allAreaCds = places.map((p) => p.area_cd as string);
+  const failed = saveError ? allAreaCds : failedAreaCds;
+  const okCount = saveError ? 0 : rows.length;
   const finishedAt = new Date();
   const run = {
     run_at: slot.toISOString(),
     started_at: startedAt.toISOString(),
     finished_at: finishedAt.toISOString(),
     duration_ms: finishedAt.getTime() - startedAt.getTime(),
-    ok_count: rows.length,
-    fail_count: failedAreaCds.length,
-    failed_area_cds: failedAreaCds,
-    anomalous: isAnomalousRun(failedAreaCds.length),
+    ok_count: okCount,
+    fail_count: failed.length,
+    failed_area_cds: failed,
+    anomalous: saveError ? true : isAnomalousRun(failed.length),
   };
-  await supabase.from("collection_runs").upsert(run, { onConflict: "run_at" });
+  const { error: runError } = await supabase.from("collection_runs").upsert(run, { onConflict: "run_at" });
+
+  if (saveError) return json({ error: "snapshot insert failed", detail: saveError }, 500);
+  if (runError) console.error("collection_runs upsert failed:", runError.message);
 
   return json({ ok: run.ok_count, failed: run.fail_count, anomalous: run.anomalous, ms: run.duration_ms });
 });
