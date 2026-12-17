@@ -8,6 +8,7 @@ export const WATCH_HOURS_BEFORE = 3;
 export const COOLDOWN_MINUTES = 60;
 export const DAILY_LIMIT_PER_DEVICE = 3;
 export const BUSY_RATIO = 0.8;
+export const MAX_DATA_AGE_MINUTES = 15;
 
 /** 서울 달력 날짜(YYYY-MM-DD). */
 export function seoulDate(at: Date): string {
@@ -41,11 +42,13 @@ export type AlertInput = {
   now: Date;
   lastAlertAt: Date | null;
   alertsTodayForDevice: number;
+  /** 현재값을 만든 스냅샷의 시각. */
+  dataAt: Date | null;
 };
 
 export type AlertDecision =
   | { send: true }
-  | { send: false; reason: "night" | "no-baseline" | "not-consecutive" | "cooldown" | "daily-limit" };
+  | { send: false; reason: "stale" | "night" | "no-baseline" | "not-consecutive" | "cooldown" | "daily-limit" };
 
 /** 서울 01～04시는 승하차 자료가 없어 판정하지 않는다. */
 function isNight(now: Date): boolean {
@@ -55,6 +58,9 @@ function isNight(now: Date): boolean {
 
 export function alertDecision(input: AlertInput): AlertDecision {
   if (isNight(input.now)) return { send: false, reason: "night" };
+  if (!input.dataAt || input.now.getTime() - input.dataAt.getTime() > MAX_DATA_AGE_MINUTES * 60 * 1000) {
+    return { send: false, reason: "stale" };
+  }
   if (input.baseline == null || input.baseline <= 0) return { send: false, reason: "no-baseline" };
   const bothOver =
     input.current != null &&

@@ -68,6 +68,7 @@ describe("alertDecision", () => {
     now,
     lastAlertAt: null as Date | null,
     alertsTodayForDevice: 0,
+    dataAt: new Date("2026-12-18T09:55:00+09:00") as Date | null,
   };
   it("2회 연속 기준점 초과이면 보낸다", () => {
     expect(alertDecision(base)).toEqual({ send: true });
@@ -92,6 +93,12 @@ describe("alertDecision", () => {
   it("기기가 오늘 3건을 받았으면 보내지 않는다", () => {
     expect(alertDecision({ ...base, alertsTodayForDevice: 3 })).toEqual({ send: false, reason: "daily-limit" });
     expect(alertDecision({ ...base, alertsTodayForDevice: 2 })).toEqual({ send: true });
+  });
+  it("자료가 15분보다 오래됐거나 없으면 보내지 않는다", () => {
+    const old = new Date("2026-12-18T09:44:00+09:00");
+    expect(alertDecision({ ...base, dataAt: old })).toEqual({ send: false, reason: "stale" });
+    expect(alertDecision({ ...base, dataAt: null })).toEqual({ send: false, reason: "stale" });
+    expect(alertDecision({ ...base, dataAt: new Date("2026-12-18T09:45:00+09:00") })).toEqual({ send: true });
   });
   it("서울 01～04시에는 보내지 않는다", () => {
     const night = new Date("2026-12-18T02:00:00+09:00");

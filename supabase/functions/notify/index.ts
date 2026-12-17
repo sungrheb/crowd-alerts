@@ -21,6 +21,7 @@ type Status = {
   area_nm: string;
   current_pop: number | null;
   previous_pop: number | null;
+  run_at: string | null;
   baseline: number | null;
 };
 
@@ -91,6 +92,7 @@ Deno.serve(async (req) => {
       now,
       lastAlertAt: plan.last_alert_at ? new Date(plan.last_alert_at) : null,
       alertsTodayForDevice: sentToday.get(plan.device_id) ?? 0,
+      dataAt: status.run_at ? new Date(status.run_at) : null,
     });
     if (!decision.send) {
       skipped[decision.reason] = (skipped[decision.reason] ?? 0) + 1;
