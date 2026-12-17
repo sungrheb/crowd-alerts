@@ -36,7 +36,11 @@ Deno.serve(async (req) => {
   if (!publicKey || !privateKey || !subject) {
     return json({ error: "VAPID settings are not set" }, 500);
   }
-  webpush.setVapidDetails(subject, publicKey, privateKey);
+  try {
+    webpush.setVapidDetails(subject, publicKey, privateKey);
+  } catch {
+    return json({ error: "VAPID settings are invalid" }, 500);
+  }
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
